@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    container_name: entreprise-db
+    environment:
+      POSTGRES_DB: entreprise
+      POSTGRES_USER: entreprise
+      POSTGRES_PASSWORD: entreprise
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U entreprise -d entreprise"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: gestion-entreprise:latest
+    container_name: entreprise-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/entreprise
+      SPRING_DATASOURCE_USERNAME: entreprise
+      SPRING_DATASOURCE_PASSWORD: entreprise
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
